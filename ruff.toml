@@ -1,0 +1,2 @@
+# Spec Kit が生成するスクリプトは外部のファイルなので、ruff の対象から外す
+extend-exclude = [".specify"]
