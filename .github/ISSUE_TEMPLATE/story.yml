@@ -1,0 +1,40 @@
+name: ストーリー
+description: バックログのストーリー（機能）を 1 件登録する
+labels: ["type:feature"]
+body:
+  - type: input
+    id: backlog
+    attributes:
+      label: バックログ ID
+      placeholder: PB-05
+  - type: textarea
+    id: story
+    attributes:
+      label: ユーザーストーリー
+      placeholder: 〜として、〜したい。なぜなら〜だから。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 受け入れ条件
+      description: 「〜のとき、システムは〜する」の形で、1 行 1 条件で書く
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: 対応する仕様
+      placeholder: specs/002-walking-skeleton/spec.md
+  - type: dropdown
+    id: sprint
+    attributes:
+      label: スプリント
+      options: ["S0", "S1", "S2", "S3", "S4", "未定"]
+  - type: input
+    id: estimate
+    attributes:
+      label: 見積もり（時間）
+      placeholder: "2"

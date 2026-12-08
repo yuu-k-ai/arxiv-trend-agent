@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Ruff（静的解析と整形のチェック）
+        run: |
+          uvx ruff check .
+          uvx ruff format --check .
+
+      - name: Pytest
+        run: |
+          if [ -d tests ]; then
+            uv run --with pytest pytest -q
+          else
+            echo "tests/ がまだないため、スキップします"
+          fi
+
+      - name: Terraform のセットアップ
+        if: hashFiles('infra/**/*.tf') != ''
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform（整形と構文のチェック）
+        if: hashFiles('infra/**/*.tf') != ''
+        run: |
+          terraform fmt -check -recursive infra
+          for dir in infra/*/; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+          done
+
+      - name: Docker Compose（設定のチェック）
+        if: hashFiles('docker-compose.yml', 'compose.yaml') != ''
+        run: docker compose config -q
