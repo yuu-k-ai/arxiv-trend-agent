@@ -1,0 +1,81 @@
+# ローカル開発用。すべてのポートは 127.0.0.1 にだけ公開する。
+# パスワードの既定値（localdev）はローカル専用。ほかの環境では使わない。
+# 変えるときは .env に書く（.env.example を参照）。
+name: arxiv-trend-agent
+
+services:
+  postgres:
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_USER: arxiv
+      POSTGRES_DB: arxiv
+      # ローカル専用の既定値
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdev}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # TCP で確かめる。初期化中の一時サーバーは TCP で待ち受けない。
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "arxiv", "-d", "arxiv"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      # 認証なし。127.0.0.1 にだけ公開することが前提。
+      DISABLE_SECURITY_PLUGIN: "true"
+    ports:
+      - "127.0.0.1:9200:9200"
+    volumes:
+      - osdata:/usr/share/opensearch/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -fsS
+        - http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  dashboards:
+    image: opensearchproject/opensearch-dashboards:3.10.0
+    environment:
+      OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
+    ports:
+      - "127.0.0.1:5601:5601"
+    depends_on:
+      opensearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5601/api/status"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  grafana:
+    image: grafana/grafana:13.3.3
+    environment:
+      # ローカル専用の既定値
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-localdev}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafanadata:/var/lib/grafana
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+volumes:
+  pgdata:
+  osdata:
+  grafanadata:
