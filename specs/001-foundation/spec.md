@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-13
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: User description: "001-foundation：ローカルの開発基盤を作る。開発者として、docker compose up だけで PostgreSQL（pgvector入り）、OpenSearch（ヒープ512MB）、OpenSearch Dashboards、Grafana を起動し、接続を確認できるようにしたい。また、AWS Budgets で月1,000円の予算通知を設定し、PCから Bedrock の Claude Haiku と Titan Text Embeddings V2 を呼び出せることを確かめたい。AWSに常時課金されるリソースは作らない。"
 
