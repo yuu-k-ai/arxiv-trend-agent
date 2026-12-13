@@ -7,7 +7,7 @@
 - **Decision**: `pgvector/pgvector:1.0.0-pg18`、`opensearchproject/opensearch:3.10.1`、`opensearchproject/opensearch-dashboards:3.10.0`、`grafana/grafana:13.3.3`。版を固定する。
 - **Rationale**: Docker Hub のタグ一覧で存在を確認した。固定すれば、取得のたびに版が変わらない。
 - **Alternatives**: `latest`（再現できないため不採用）。
-- **未確認**: OpenSearch 3.10.1 と Dashboards 3.10.0 の組み合わせで起動できること。
+- **確認済み（2026-12-13）**: OpenSearch 3.10.1 と Dashboards 3.10.0 の組み合わせで起動し、Dashboards の状態が green になる。
 - **注意**: PostgreSQL 18 のイメージは、ボリュームを `/var/lib/postgresql` にマウントする（`/var/lib/postgresql/data` ではない）。
 
 ## R2. OpenSearch の認証
@@ -15,7 +15,8 @@
 - **Decision**: ローカルでは OpenSearch と Dashboards の security plugin を無効にする（`DISABLE_SECURITY_PLUGIN=true`、`DISABLE_SECURITY_DASHBOARDS_PLUGIN=true`）。ヒープは `-Xms512m -Xmx512m`。
 - **Rationale**: ポートは `127.0.0.1` にだけ公開する。有効にすると強いパスワードと証明書の扱いが必要になり、`localdev` の既定値が使えない。
 - **Alternatives**: 有効にして強い既定値を置く（設定が増える）。
-- **影響**: この PC 上のプログラムは認証なしで読み書きできる。AWS に置くとき（005）は見直す。
+- **影響**: この PC 上のプログラムとほかのコンテナ（`host.docker.internal` 経由、確認済み）は、認証なしで読み書きできる。知らない `Host` の要求にも応答するため、DNS リバインディングの余地がある（ブラウザ側で防げるかは未確認）。このリスクは受け入れ、README で停止を案内する（2026-12-13 に決定）。
+- **005 への申し送り**: AWS では、`localdev` の既定値と認証なしの設定を使わない。
 
 ## R3. Bedrock のモデル
 

@@ -10,11 +10,11 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 `pyproject.toml` を作り、`uv.lock` を生成する。Python 3.12、依存は `boto3` と `psycopg[binary]`、開発用は `pytest`。パッケージ化はしない。pytest は `pythonpath = ["."]`、`testpaths = ["tests"]`、`addopts = "-m 'not integration'"`、marker `integration` を設定する。ruff の設定は既存の `ruff.toml` のままにする
+- [X] T001 `pyproject.toml` を作り、`uv.lock` を生成する。Python 3.12、依存は `boto3` と `psycopg[binary]`、開発用は `pytest`。パッケージ化はしない。pytest は `pythonpath = ["."]`、`testpaths = ["tests"]`、`addopts = "-m 'not integration'"`、marker `integration` を設定する。ruff の設定は既存の `ruff.toml` のままにする
 
 ## Phase 2: Foundational
 
-- [ ] T002 `tests/conftest.py` に、`docker compose --env-file <指定> config --format json` の結果を返す fixture を作る。指定する `.env` と追加の環境変数を引数にでき、手元の `.env` と `POSTGRES_PASSWORD`、`GRAFANA_ADMIN_PASSWORD` の影響を受けないようにする（Docker デーモンは不要）
+- [X] T002 `tests/conftest.py` に、`docker compose --env-file <指定> config --format json` の結果を返す fixture を作る。指定する `.env` と追加の環境変数を引数にでき、手元の `.env` と `POSTGRES_PASSWORD`、`GRAFANA_ADMIN_PASSWORD` の影響を受けないようにする（Docker デーモンは不要）
 
 ## Phase 3: User Story 1 - ローカルの 4 サービスの起動と接続確認 (P1) 🎯 MVP
 
@@ -24,18 +24,18 @@
 
 ### Tests
 
-- [ ] T003 [P] [US1] `tests/test_compose.py` を作る。確かめること: サービスが `postgres`、`opensearch`、`dashboards`、`grafana` の 4 つ、公開ポートがすべて `127.0.0.1`、イメージの版が research.md の R1 と一致、ヒープが `-Xms512m -Xmx512m`、`discovery.type=single-node`、各サービスに healthcheck と（postgres、opensearch、grafana に）名前付きボリュームがある、`.env` なしでパスワードが `localdev`、一時ファイルの `.env` で上書きできる、`.env.example` がある
-- [ ] T004 [P] [US1] `tests/test_check_services.py` を作る。通信と psycopg をモックし、contracts の出力形式、終了コード、1 つ失敗しても残りを確認すること、準備中は再試行して 120 秒で失敗すること（時計はモック）、ヒープが 512MB でなければ NG、パスワードの読み込み順（環境変数、`.env`、既定値）、パスワードが出力に出ないことを確かめる
-- [ ] T005 [P] [US1] `tests/integration/test_local_stack.py` を作る（`integration` の印）。起動中のサービスに対し、check_services の成功、`vector` 型の列の作成と類似検索、`/_nodes/jvm` のヒープ上限、Dashboards の状態が正常、書き込んだ PostgreSQL の行と OpenSearch の文書が `docker compose restart` の後も残ること、`.env` なしと別パスワードの `.env` の両方で接続できること（後者は別の project 名 `-p` を使い、そのボリュームだけを最後に消す。開発用のボリュームは消さない）を確かめる
+- [X] T003 [P] [US1] `tests/test_compose.py` を作る。確かめること: サービスが `postgres`、`opensearch`、`dashboards`、`grafana` の 4 つ、公開ポートがすべて `127.0.0.1`、イメージの版が research.md の R1 と一致、ヒープが `-Xms512m -Xmx512m`、`discovery.type=single-node`、各サービスに healthcheck と（postgres、opensearch、grafana に）名前付きボリュームがある、`.env` なしでパスワードが `localdev`、一時ファイルの `.env` で上書きできる、`.env.example` がある
+- [X] T004 [P] [US1] `tests/test_check_services.py` を作る。通信と psycopg をモックし、contracts の出力形式、終了コード、1 つ失敗しても残りを確認すること、準備中は再試行して 120 秒で失敗すること（時計はモック）、ヒープが 512MB でなければ NG、パスワードの読み込み順（環境変数、`.env`、既定値）、パスワードが出力に出ないことを確かめる
+- [X] T005 [P] [US1] `tests/integration/test_local_stack.py` を作る（`integration` の印）。起動中のサービスに対し、check_services の成功、`vector` 型の列の作成と類似検索、`/_nodes/jvm` のヒープ上限、Dashboards の状態が正常、書き込んだ PostgreSQL の行と OpenSearch の文書が `docker compose down` と `up` の後も残ること、`.env` なしと別パスワードの `.env` の両方で接続できること（後者は別の project 名 `-p` を使い、そのボリュームだけを最後に消す。開発用のボリュームは消さない）を確かめる
 
 ### Implementation
 
-- [ ] T006 [P] [US1] `docker/postgres/init.sql` に `CREATE EXTENSION IF NOT EXISTS vector;` を書く
-- [ ] T007 [US1] `compose.yaml` に 4 サービスを書く。イメージは research.md の R1、OpenSearch の設定は R2、ポート・ユーザー名・DB 名・環境変数は contracts/local-interface.md、ボリュームは data-model.md（`pgdata` は `/var/lib/postgresql` にマウント）に従う。パスワードは `${POSTGRES_PASSWORD:-localdev}` と `${GRAFANA_ADMIN_PASSWORD:-localdev}` にし、既定値がローカル専用であることをコメントに書く。各サービスに healthcheck を付け、`dashboards` は `opensearch` の healthy を待つ
-- [ ] T008 [P] [US1] `.env.example` に `POSTGRES_PASSWORD`、`GRAFANA_ADMIN_PASSWORD` を説明のコメント付きで書く。AWS の認証情報は書かない
-- [ ] T009 [US1] `scripts/check_services.py` を contracts/local-interface.md のとおりに実装する。postgres は一時テーブルで類似検索をする。grafana は管理者の認証で `/api/org` を呼ぶ
-- [ ] T010 [US1] `README.md` のセットアップ節に、起動、接続確認、画面の URL、停止（`down` と `down -v` の違い）を書く。既定値がローカル専用であること、OpenSearch は認証なしであること、Docker のメモリは 4GB 以上、ポートが使用中のときの確認方法、データがある状態ではパスワードの変更が反映されないことと変更方法も書く
-- [ ] T011 [US1] Docker Desktop を起動し、`docker compose up -d`、`uv run python scripts/check_services.py`、`uv run pytest -q -m integration` を実行する。3 回続けて成功すること（SC-002）と、5 分以内（SC-001）を確かめる。OpenSearch 3.10.1 と Dashboards 3.10.0 が合わない場合は、`compose.yaml` と research.md の版を直す
+- [X] T006 [P] [US1] `docker/postgres/init.sql` に `CREATE EXTENSION IF NOT EXISTS vector;` を書く
+- [X] T007 [US1] `compose.yaml` に 4 サービスを書く。イメージは research.md の R1、OpenSearch の設定は R2、ポート・ユーザー名・DB 名・環境変数は contracts/local-interface.md、ボリュームは data-model.md（`pgdata` は `/var/lib/postgresql` にマウント）に従う。パスワードは `${POSTGRES_PASSWORD:-localdev}` と `${GRAFANA_ADMIN_PASSWORD:-localdev}` にし、既定値がローカル専用であることをコメントに書く。各サービスに healthcheck を付け、`dashboards` は `opensearch` の healthy を待つ
+- [X] T008 [P] [US1] `.env.example` に `POSTGRES_PASSWORD`、`GRAFANA_ADMIN_PASSWORD` を説明のコメント付きで書く。AWS の認証情報は書かない
+- [X] T009 [US1] `scripts/check_services.py` を contracts/local-interface.md のとおりに実装する。postgres は一時テーブルで類似検索をする。grafana は管理者の認証で `/api/org` を呼ぶ
+- [X] T010 [US1] `README.md` のセットアップ節に、起動、接続確認、画面の URL、停止（`down` と `down -v` の違い）を書く。既定値がローカル専用であること、OpenSearch は認証なしであること、Docker のメモリは 4GB 以上、ポートが使用中のときの確認方法、データがある状態ではパスワードの変更が反映されないことと変更方法も書く
+- [X] T011 [US1] Docker Desktop を起動し、`docker compose up -d`、`uv run python scripts/check_services.py`、`uv run pytest -q -m integration` を実行する。3 回続けて成功すること（SC-002）と、5 分以内（SC-001）を確かめる。OpenSearch 3.10.1 と Dashboards 3.10.0 が合わない場合は、`compose.yaml` と research.md の版を直す
 
 **Checkpoint**: PR 1（T001〜T011、T025）
 
@@ -82,7 +82,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T025 [P] `tests/test_no_secrets.py` を作る。`git ls-files` の対象に、`AKIA`/`ASIA` で始まるキー、ARN 内の 12 桁のアカウント ID、`example.com` と `anthropic.com` 以外のメールアドレス、`.env`、`tfstate`、`terraform.tfvars` がないことを確かめる（FR-014、SC-005）
+- [X] T025 [P] `tests/test_no_secrets.py` を作る。`git ls-files` の対象に、`AKIA`/`ASIA` で始まるキー、ARN 内の 12 桁のアカウント ID、`example.com` と `anthropic.com` 以外のメールアドレス、`.env`、`tfstate`、`terraform.tfvars` がないことを確かめる（FR-014、SC-005）
 - [ ] T026 `uvx ruff check .`、`uvx ruff format --check .`、`uv run pytest -q`、`docker compose config -q` を通し、quickstart.md を最初から実行して、違いがあれば `specs/001-foundation/quickstart.md` か `README.md` を直す
 
 ## Issues

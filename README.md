@@ -33,4 +33,67 @@ arXiv の論文をチャットで検索・集計・グラフ化できる RAG エ
 
 ## セットアップ
 
-アプリのセットアップ手順は、スプリント 1 で追記します。
+いまできるのは、ローカルの開発基盤の起動と接続確認です。アプリの手順はスプリント 1 で追記します。
+
+### 必要なもの
+
+- Docker Desktop（割り当てメモリは 4GB 以上。少ないと OpenSearch が停止することがあります）
+- [uv](https://docs.astral.sh/uv/)
+
+### 起動と接続確認
+
+```bash
+docker compose up -d                       # 初回はイメージの取得に数分かかります
+uv run python scripts/check_services.py    # OK が 4 行出れば成功
+```
+
+接続確認は、サービスの準備ができるまで最大 120 秒待ちます。
+
+| サービス | 接続先 | 認証 |
+|---|---|---|
+| PostgreSQL（pgvector） | `127.0.0.1:5432`（DB `arxiv`） | ユーザー `arxiv` / パスワード |
+| OpenSearch | http://127.0.0.1:9200 | なし |
+| OpenSearch Dashboards | http://127.0.0.1:5601 | なし |
+| Grafana | http://127.0.0.1:3000 | ユーザー `admin` / パスワード |
+
+### ローカル専用の設定（ほかの環境では使わないこと）
+
+- パスワードの既定値は `localdev` です。これは **ローカル専用** です。
+- OpenSearch と Dashboards は認証なしです。この PC 上のプログラムは自由に読み書きできます。
+- この PC で動くほかのコンテナからも、`host.docker.internal` で接続できます。
+- OpenSearch は知らないホスト名の要求にも応答するため、悪意のある Web ページが DNS リバインディングで読み書きする余地があります。
+- PostgreSQL には、パスワードの試行回数の制限がありません。
+- **使わないときは `docker compose down` で停止してください。** 大事なデータは入れないでください。
+- どのサービスも `127.0.0.1` にだけ公開するため、PC の外からは接続できません。
+
+パスワードを変えるときは、初回の起動より前に `.env.example` を `.env` にコピーして編集します。
+`.env` はコミットしません。
+
+パスワードは初回の起動で保存されるため、後から `.env` を変えても反映されません。
+データを消してよければ `docker compose down -v` の後に起動し直します。残したい場合は、次のコマンドで変えてから `.env` を合わせます。
+
+```bash
+docker compose exec postgres psql -U arxiv -d arxiv -c '\password arxiv'
+docker compose exec grafana grafana cli admin reset-admin-password '<新しいパスワード>'
+```
+
+### 停止
+
+```bash
+docker compose down       # 停止（データは残る）
+docker compose down -v    # 停止してデータも消す
+```
+
+### 起動できないとき
+
+- `port is already allocated`: ほかのプログラムがポートを使っています。`lsof -nP -iTCP:5432 -sTCP:LISTEN` のように調べます（番号はエラーに出たもの）。
+- OpenSearch がすぐ停止する: `docker compose logs opensearch` を確認し、Docker Desktop のメモリを増やします。
+
+### テスト
+
+```bash
+uv run pytest -q                   # 通常のテスト（サービスの起動は不要）
+uv run pytest -q -m integration    # 起動中のサービスに対するテスト
+```
+
+統合テストは一度サービスを停止して起動し直します。開発用のデータは消しません。

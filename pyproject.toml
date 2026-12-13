@@ -1,0 +1,23 @@
+[project]
+name = "arxiv-trend-agent"
+version = "0.1.0"
+description = "arXiv の論文をチャットで検索・集計・グラフ化する RAG エージェント"
+requires-python = "==3.12.*"
+dependencies = [
+    "boto3>=1.44.23",
+    "psycopg[binary]>=3.3.10",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-m 'not integration'"
+markers = ["integration: 起動中のローカルサービスが必要（手元で実行する）"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
