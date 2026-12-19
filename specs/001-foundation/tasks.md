@@ -55,7 +55,7 @@
 - [X] T014 [P] [US2] `infra/budget/terraform.tfvars.example` に `notification_email = "you@example.com"` を書く
 - [X] T015 [US2] `terraform -chdir=infra/budget init -backend=false` と `validate`、`terraform fmt -recursive infra` を実行し、`infra/budget/.terraform.lock.hcl` をコミット対象にする。CI（Linux）用に `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64` も実行する
 - [X] T016 [US2] `README.md` に、予算の作成と確認の手順を書く。予算は通知だけで費用を止めないこと、予測の通知は約 5 週間の履歴が必要なこと、state と `terraform.tfvars` をコミットしないことも書く
-- [ ] T017 [US2] （手動）予算用のプロファイル（`arxiv-budget`、許可セット `ArxivBudgetAdmin`）で `terraform -chdir=infra/budget plan` を確認して `apply` し、AWS Budgets の画面で月 5 USD と通知 4 件を確かめる
+- [X] T017 [US2] （手動）予算用のプロファイル（`arxiv-budget`、許可セット `ArxivBudgetAdmin`）で `terraform -chdir=infra/budget plan` を確認して `apply` し、AWS Budgets の画面で月 5 USD と通知 4 件を確かめる
 
 **Checkpoint**: PR 2（T012〜T017）
 
