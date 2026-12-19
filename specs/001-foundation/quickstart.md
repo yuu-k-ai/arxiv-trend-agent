@@ -18,25 +18,39 @@ uv run pytest -q -m integration
 
 ## 2. 予算通知（US2）
 
-管理者のプロファイル（`rag-poc`）で実行する。`notification_email` は入力するか、`terraform.tfvars`（コミットしない）に書く。
+予算用のプロファイル（`arxiv-budget`）で実行する。`notification_email` は入力するか、`terraform.tfvars`（コミットしない）に書く。
+
+初回だけ、許可セット `ArxivBudgetAdmin` の作成と割り当て、プロファイルの作成が必要（手順は README の「AWS の予算通知」）。
 
 ```bash
-export AWS_PROFILE=rag-poc
+aws configure sso --profile arxiv-budget
+aws sts get-caller-identity --profile arxiv-budget
+```
+
+期待: `Arn` に `AWSReservedSSO_ArxivBudgetAdmin_` が含まれる。
+
+行末にコメントは付けない（zsh の対話シェルは `#` をコメントとして扱わず、引数になる）。
+
+```bash
+aws sso login --profile arxiv-budget
+export AWS_PROFILE=arxiv-budget
 terraform -chdir=infra/budget init
-terraform -chdir=infra/budget plan      # 期待: 追加は予算 1 件だけ
+terraform -chdir=infra/budget plan
 terraform -chdir=infra/budget apply
 unset AWS_PROFILE
 ```
+
+期待: `plan` の追加は予算 1 件だけ。
 
 AWS Budgets の画面で、月 5 USD と通知 4 件を確認する。
 
 ## 3. Bedrock（US3）
 
-事前に、利用目的の申請と初回の呼び出し、Bedrock 専用プロファイルの作成を済ませる（plan.md を参照）。
+事前に、`arxiv-admin` での利用目的の申請と初回の呼び出し、`arxiv-bedrock` プロファイルの作成を済ませる（plan.md を参照）。
 
 ```bash
-aws sso login --profile <Bedrock 専用プロファイル>
-AWS_PROFILE=<Bedrock 専用プロファイル> uv run python scripts/check_bedrock.py   # 期待: OK が 2 行
+aws sso login --profile arxiv-bedrock
+AWS_PROFILE=arxiv-bedrock uv run python scripts/check_bedrock.py   # 期待: OK が 2 行
 ```
 
 ## 4. 通常のテスト

@@ -47,15 +47,15 @@
 
 ### Tests
 
-- [ ] T012 [P] [US2] `tests/test_budget.py` を作る。`infra/budget/*.tf` を読み、resource が `aws_budgets_budget` だけ、名前が `arxiv-trend-agent-monthly`、`COST`・`MONTHLY`・`5`・`USD`、通知が ACTUAL 50/80/100 と FORECASTED 100、`include_credit` と `include_refund` が false、`notification_email` に既定値がなく `sensitive`、`terraform.tfvars.example` のアドレスが `example.com` であることを確かめる
+- [X] T012 [P] [US2] `tests/test_budget.py` を作る。`infra/budget/*.tf` を読み、resource が `aws_budgets_budget` だけ、名前が `arxiv-trend-agent-monthly`、`COST`・`MONTHLY`・`5`・`USD`、通知が ACTUAL 50/80/100 と FORECASTED 100、`include_credit` と `include_refund` が false、`notification_email` に既定値がなく `sensitive`、`terraform.tfvars.example` のアドレスが `example.com` であることを確かめる
 
 ### Implementation
 
-- [ ] T013 [US2] `infra/budget/main.tf` と `infra/budget/variables.tf` を作る。research.md の R6 と data-model.md に従う。AWS provider は `~> 6.0`、`required_version` は `>= 1.5.7`
-- [ ] T014 [P] [US2] `infra/budget/terraform.tfvars.example` に `notification_email = "you@example.com"` を書く
-- [ ] T015 [US2] `terraform -chdir=infra/budget init -backend=false` と `validate`、`terraform fmt -recursive infra` を実行し、`infra/budget/.terraform.lock.hcl` をコミット対象にする。CI（Linux）用に `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64` も実行する
-- [ ] T016 [US2] `README.md` に、予算の作成と確認の手順を書く。予算は通知だけで費用を止めないこと、予測の通知は約 5 週間の履歴が必要なこと、state と `terraform.tfvars` をコミットしないことも書く
-- [ ] T017 [US2] （手動）管理者のプロファイル（`rag-poc`）で `terraform -chdir=infra/budget plan` を確認して `apply` し、AWS Budgets の画面で月 5 USD と通知 4 件を確かめる
+- [X] T013 [US2] `infra/budget/main.tf` と `infra/budget/variables.tf` を作る。research.md の R6 と data-model.md に従う。AWS provider は `~> 6.0`、`required_version` は `>= 1.5.7`
+- [X] T014 [P] [US2] `infra/budget/terraform.tfvars.example` に `notification_email = "you@example.com"` を書く
+- [X] T015 [US2] `terraform -chdir=infra/budget init -backend=false` と `validate`、`terraform fmt -recursive infra` を実行し、`infra/budget/.terraform.lock.hcl` をコミット対象にする。CI（Linux）用に `terraform providers lock -platform=linux_amd64 -platform=darwin_arm64` も実行する
+- [X] T016 [US2] `README.md` に、予算の作成と確認の手順を書く。予算は通知だけで費用を止めないこと、予測の通知は約 5 週間の履歴が必要なこと、state と `terraform.tfvars` をコミットしないことも書く
+- [X] T017 [US2] （手動）予算用のプロファイル（`arxiv-budget`、許可セット `ArxivBudgetAdmin`）で `terraform -chdir=infra/budget plan` を確認して `apply` し、AWS Budgets の画面で月 5 USD と通知 4 件を確かめる
 
 **Checkpoint**: PR 2（T012〜T017）
 
@@ -75,8 +75,8 @@
 - [ ] T020 [P] [US3] `docs/iam/bedrock-invoke-policy.json` を research.md の R5 のとおりに作る。アカウント ID は `<ACCOUNT_ID>`
 - [ ] T021 [P] [US3] `scripts/check_bedrock.py` を実装する。リージョンは `ap-northeast-1`、モデルと呼び方は research.md の R3、出力と終了条件は contracts/local-interface.md に従う
 - [ ] T022 [US3] `README.md` に、利用目的の申請と初回の呼び出し、Bedrock 専用の SSO プロファイルの作り方、`aws sso login`、確認コマンド、期限切れのときの対処、呼び出しに少額の料金がかかることを書く
-- [ ] T023 [US3] （手動）管理者のプロファイル（`rag-poc`）で Anthropic の利用目的を申請し、Haiku を 1 回呼ぶ。`docs/iam/bedrock-invoke-policy.json` だけを付けた許可セットと、Bedrock 専用の SSO プロファイルを新しく作る
-- [ ] T024 [US3] （手動）Bedrock 専用プロファイルで `aws sso login` の後、`check_bedrock.py` を実行し、`OK` が 2 行、1 分以内（SC-003）であることを確かめる。結果で research.md の R3 の「未確認」を更新し、AWS の料金ページで Haiku の単価を確かめる
+- [ ] T023 [US3] （手動）管理者のプロファイル（`arxiv-admin`、許可セット `ArxivAdmin`）で Anthropic の利用目的を申請し、Haiku を 1 回呼ぶ。`docs/iam/bedrock-invoke-policy.json` だけを付けた許可セット `ArxivBedrockInvoke` と、それを使う SSO プロファイル `arxiv-bedrock` を作る
+- [ ] T024 [US3] （手動）`arxiv-bedrock` プロファイルで `aws sso login` の後、`check_bedrock.py` を実行し、`OK` が 2 行、1 分以内（SC-003）であることを確かめる。結果で research.md の R3 の「未確認」を更新し、AWS の料金ページで Haiku の単価を確かめる
 
 **Checkpoint**: PR 3（T018〜T024、T026）
 
