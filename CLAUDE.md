@@ -44,6 +44,16 @@ v1.0 の範囲と完了条件は `specs/` 以下の各 spec.md に書く。
 - `compose.yaml` の既定パスワード（`localdev`）と認証なしの OpenSearch はローカル専用。AWS など、ほかの環境では使わない。
 - 自然文から作った SQL は、読み取り専用の DB ユーザーで実行する。SELECT 文だけを許可し、取得件数に上限を付ける。
 
+## AWS のプロファイルの使い分け
+
+IAM Identity Center の許可セットごとに、SSO プロファイルを分ける。用途に合うものだけを使い、`rag-poc` とルートユーザーは使わない。
+
+| プロファイル | 許可セット | 用途 |
+|---|---|---|
+| `arxiv-budget` | `ArxivBudgetAdmin`（`docs/iam/budget-policy.json`） | 予算の作成（`infra/budget` の `terraform apply`） |
+| `arxiv-bedrock` | `ArxivBedrockInvoke`（`docs/iam/bedrock-invoke-policy.json`） | Bedrock の呼び出し確認（`check_bedrock.py`） |
+| `arxiv-admin` | `ArxivAdmin`（`AdministratorAccess`） | Bedrock の利用申請など、管理者の手作業だけ |
+
 ## コスト
 
 - 月の AWS 費用は 1,000 円以内。常時起動で課金されるリソースを作らない（NAT Gateway、マネージドの OpenSearch、RDS、OpenSearch Serverless の従来型コレクションなど）。

@@ -26,18 +26,18 @@
 - **呼び方**: Haiku は Converse API、Titan は InvokeModel（`inputText`, `dimensions`, `normalize`）。
 - **注意**: Haiku 5.5 は思考（adaptive thinking）が既定で有効。回答のうち text のブロックだけを取り出し、`maxTokens` は 512 にする。
 - **料金（第三者の情報、未確認）**: 10 万トークン以下の入力で、100 万トークンあたり入力 0.10 USD、出力 0.50 USD。
-- **初回だけ必要**: Anthropic のモデルは、利用目的の申請（コンソール）が必要。初回の呼び出しで Marketplace の購読が行われるため、初回は管理者の権限で行う。
+- **初回だけ必要**: Anthropic のモデルは、利用目的の申請（コンソール）が必要。初回の呼び出しで Marketplace の購読が行われるため、初回は管理者の権限（`arxiv-admin`）で行う。
 
 ## R4. AWS の認証情報と実行場所
 
-- **Decision**: 呼び出し確認は、ホストで `AWS_PROFILE=<名前> uv run python scripts/check_bedrock.py` を実行する。プロファイルは、R5 のポリシーだけを付けた Bedrock 専用の SSO プロファイルを新しく作る。管理者の作業（予算の作成、初回の準備）には `rag-poc` を使う。
+- **Decision**: 呼び出し確認は、ホストで `AWS_PROFILE=<名前> uv run python scripts/check_bedrock.py` を実行する。プロファイルは `arxiv-bedrock`（許可セット `ArxivBedrockInvoke`。R5 のポリシーだけを付ける）。管理者の作業には、用途ごとに別のプロファイルを使う: 予算の作成は `arxiv-budget`（`ArxivBudgetAdmin`、`docs/iam/budget-policy.json`）、利用目的の申請と初回の呼び出しは `arxiv-admin`（`ArxivAdmin`、AWS 管理の `AdministratorAccess`）。`rag-poc` とルートユーザーは、管理者の作業に使わない。
 - **Rationale**: ホストなら、認証情報をコンテナに渡さずに済み、作るものも少ない。権限を分けることで、確認の手順が管理者の権限で動かないようにする。
 - **Alternatives**: `~/.aws` を読み取り専用でマウントしたコンテナ（コンテナからの呼び出しが必要になる 002 以降で扱う）。
 - **002 への申し送り**: botocore の `aws login` 用の処理は、期限が近いと認証情報を更新して `~/.aws` に書き戻す（`develop` ブランチの `credentials.py` と `utils.py` で確認）。読み取り専用のマウントでは失敗するおそれがある。
 
 ## R5. 最小権限の IAM ポリシー
 
-- **Decision**: ポリシーの JSON を `docs/iam/bedrock-invoke-policy.json` に置き（アカウント ID は `<ACCOUNT_ID>`）、開発者が Bedrock 専用の SSO 許可セットに、これだけを設定する。許可は `bedrock:InvokeModel` だけで、対象は次の 4 つ。
+- **Decision**: ポリシーの JSON を `docs/iam/bedrock-invoke-policy.json` に置き（アカウント ID は `<ACCOUNT_ID>`）、開発者が Bedrock 専用の SSO 許可セット `ArxivBedrockInvoke` に、これだけを設定する。許可は `bedrock:InvokeModel` だけで、対象は次の 4 つ。
   - `arn:aws:bedrock:ap-northeast-1:<ACCOUNT_ID>:inference-profile/jp.anthropic.claude-haiku-5-5`
   - `arn:aws:bedrock:ap-northeast-1::foundation-model/anthropic.claude-haiku-5-5`（条件 `bedrock:InferenceProfileArn` 付き）
   - `arn:aws:bedrock:ap-northeast-3::foundation-model/anthropic.claude-haiku-5-5`（同上）

@@ -72,9 +72,9 @@ README.md
 ## 開発者が手で行うこと
 
 - Docker Desktop を起動する。
-- Bedrock 専用の SSO 許可セットとプロファイルを新しく作り、R5 のポリシーだけを付ける。
-- Anthropic の利用目的を申請し、初回の呼び出しを管理者の権限（`rag-poc`）で行う。
-- `rag-poc` で `terraform apply` を実行し、予算と通知先を確認する。
+- Bedrock 専用の SSO 許可セット `ArxivBedrockInvoke` とプロファイル `arxiv-bedrock` を新しく作り、R5 のポリシーだけを付ける。
+- Anthropic の利用目的を申請し、初回の呼び出しを管理者の権限（`arxiv-admin`）で行う。
+- `arxiv-budget` で `terraform apply` を実行し、予算と通知先を確認する。
 
 ## Complexity Tracking
 
