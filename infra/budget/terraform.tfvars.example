@@ -1,0 +1,2 @@
+# terraform.tfvars にコピーして、自分のアドレスに変える。terraform.tfvars はコミットしない。
+notification_email = "you@example.com"
