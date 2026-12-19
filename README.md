@@ -97,16 +97,35 @@ docker compose down -v    # 停止してデータも消す
 - 月末の予測が予算の 100% を超えたとき
 
 必要なものは、Terraform 1.5.7 以上、AWS CLI、予算を作る権限がある SSO プロファイル（`arxiv-budget`、許可セット `ArxivBudgetAdmin`）です。
-必要な権限は [docs/iam/budget-policy.json](docs/iam/budget-policy.json) にあります（`<ACCOUNT_ID>` は自分のアカウント ID に置き換える）。
+必要な権限は [docs/iam/budget-policy.json](docs/iam/budget-policy.json) にあります。
+
+#### 1. 許可セットとプロファイルを作る（初回だけ）
+
+1. IAM Identity Center の「許可セット」で、カスタム許可セット `ArxivBudgetAdmin` を作ります。
+   インラインポリシーに `budget-policy.json` の中身を貼ります。貼る前に、エディタで `<ACCOUNT_ID>` を自分のアカウント ID に置き換えます（ファイルは書き換えず、置き換えたものはコミットしません）。
+2. 「AWS アカウント」で対象のアカウントに自分のユーザーを割り当て、`ArxivBudgetAdmin` を選びます。
+3. SSO プロファイルを作ります。アカウントとロール（`ArxivBudgetAdmin`）は、ブラウザでの認可の後に選びます。
+
+   ```bash
+   aws configure sso --profile arxiv-budget
+   ```
+
+4. `aws sts get-caller-identity --profile arxiv-budget` で、`Arn` に `AWSReservedSSO_ArxivBudgetAdmin_` が含まれることを確認します。出力にはアカウント ID が含まれるため、公開の場に貼らないでください。
+
+#### 2. 予算を作る
+
+次のコマンドを 1 行ずつ実行します。zsh の対話シェルは行末の `#` をコメントとして扱わないため、コメントは付けずに貼ってください。
 
 ```bash
 aws sso login --profile arxiv-budget
 export AWS_PROFILE=arxiv-budget
 terraform -chdir=infra/budget init
-terraform -chdir=infra/budget plan     # 追加が予算 1 件だけであることを確認する
-terraform -chdir=infra/budget apply    # 確認の表示に yes と入力する
+terraform -chdir=infra/budget plan
+terraform -chdir=infra/budget apply
 unset AWS_PROFILE
 ```
+
+`plan` では、追加が予算 1 件だけであることを確認します。`apply` では、確認の表示に `yes` と入力します。
 
 通知先は、`plan` と `apply` の実行時に入力を求められます。毎回の入力を省くには、
 `infra/budget/terraform.tfvars.example` を `terraform.tfvars` にコピーして書き換えます。
